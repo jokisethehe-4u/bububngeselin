@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maira's POV - Profile Mobile Legends</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* RESET & DASAR */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        html, body { 
+            width: 100%; height: 100%; overflow: hidden; 
+            background: #0b132b; color: #fff; 
+            user-select: none; -webkit-tap-highlight-color: transparent; 
+        }
+
+        /* ================= FAKE LOGIN ERROR MODAL ================= */
+        #login-error-modal {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 99999; backdrop-filter: blur(4px);
+        }
+        .le-box {
+            background: #1a1b35; border: 2px solid #2e305e; width: 45%; max-width: 420px; 
+            border-radius: 6px; box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            display: flex; flex-direction: column; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        
+        .le-header {
+            text-align: center; padding: 1.5vh 0; font-size: 2vh; font-weight: 700; 
+            color: #a0b2d6; border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.2);
+        }
+        .le-body {
+            padding: 4vh 3vw; text-align: center; font-size: 2.0vh; 
+            color: #e2e8f0; line-height: 1.6; font-weight: 500;
+        }
+        .le-footer {
+            display: flex; justify-content: center; gap: 2vw; padding: 0 0 3vh 0;
+        }
+        .le-btn {
+            padding: 1.2vh 3.5vw; font-size: 1.6vh; font-weight: 700; border-radius: 4px; 
+            cursor: pointer; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.6); 
+            transition: 0.1s; border: none;
+        }
+        .le-btn:active { transform: scale(0.95); filter: brightness(0.8); }
+        .le-cancel { background: linear-gradient(180deg, #0ea5e9, #0369a1); border: 1px solid #38bdf8; box-shadow: inset 0 0 10px rgba(255,255,255,0.2); }
+        .le-confirm { background: linear-gradient(180deg, #22c55e, #15803d); border: 1px solid #4ade80; box-shadow: inset 0 0 10px rgba(255,255,255,0.2); }
+
+        /* ================= MAIN LAYOUT ================= */
+        #app-container { display: flex; width: 100%; height: 100%; }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 18vw; max-width: 200px; height: 100%;
+            background: linear-gradient(180deg, #081022 0%, #0d1a35 100%);
+            border-right: 1px solid rgba(100, 150, 255, 0.15);
+            display: flex; flex-direction: column; padding-top: 2vh;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.8); z-index: 30;
+        }
+
+        .back-btn {
+            font-size: 3.5vh; color: #a0b2d6; margin-left: 2vw; margin-bottom: 2vh;
+            cursor: pointer; transition: 0.2s; width: fit-content;
+        }
+        .back-btn:active { transform: scale(0.9); color: #fff; }
+
+        .menu-list { display: flex; flex-direction: column; gap: 0.5vh; margin-top: 1vh;}
+        .menu-item {
+            padding: 2.2vh 1vw 2.2vh 2.5vw; font-size: 1.6vh; font-weight: 600;
+            color: #8a9fc4; cursor: pointer; position: relative;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .menu-item.active {
+            color: #fff; font-weight: 800;
+            background: linear-gradient(90deg, transparent 0%, rgba(46, 149, 211, 0.4) 80%, rgba(92, 229, 213, 0.6) 100%);
+            clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);
+        }
+        .menu-item.active::before { content: ''; position: absolute; left: 2.5vw; top: 50%; transform: translateY(-50%); width: 2vw; height: 1px; background: #5ce5d5; }
+        .menu-item.active span { margin-left: 2.5vw; }
+        .menu-tag { background: #22c55e; color: #fff; font-size: 1vh; font-weight: 900; padding: 2px 5px; border-radius: 2px; font-style: italic; }
+
+        /* ================= AREA MAIN ================= */
+        .main-wrapper { flex: 1; position: relative; overflow: hidden; display: flex;}
+        .video-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+
+        .section-header { font-size: 2.5vh; color: #a0b2d6; font-weight: 800; letter-spacing: 1px; text-shadow: 1px 1px 2px #000; text-transform: uppercase; margin-bottom: 2vh;}
+
+        /* KOTAK PROFIL (47vw) */
+        .profile-card {
+            position: absolute; top: 0; left: 0; 
+            width: 47vw; 
+            height: 100%;
+            background: linear-gradient(90deg, rgba(11, 19, 43, 0.95) 0%, rgba(11, 19, 43, 0.8) 60%, rgba(11, 19, 43, 0.4) 100%);
+            z-index: 10;
+            padding: 3vh 3vw; display: flex; flex-direction: column; gap: 3vh;
+            pointer-events: auto;
+        }
+
+        .top-info { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; }
+        .top-info-left { display: flex; gap: 2vw; }
+        .avatar-box { position: relative; width: 14vh; height: 14vh; flex-shrink: 0;}
+        .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #e879f9; box-shadow: 0 0 20px rgba(232, 121, 249, 0.6);}
+        .user-details { display: flex; flex-direction: column; justify-content: center; gap: 0.8vh;}
+        .user-name { font-size: 3.5vh; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; text-shadow: 1px 1px 4px #000; white-space: nowrap;}
+        .id-text { font-size: 1.4vh; color: #8a9fc4; font-weight: 600;}
+        
+        .badges-row { display: flex; align-items: center; gap: 8px; margin-top: 5px;}
+        .badge-lvl { background: linear-gradient(135deg, #a855f7, #7e22ce); padding: 2px 8px; border-radius: 12px; font-size: 1.4vh; font-weight: 900; border: 1px solid #d8b4fe;}
+        .badge-icon { width: 2.2vh; height: 2.2vh; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; border-radius: 50%; font-size: 1.2vh; color: #5ce5d5; border: 1px solid rgba(92,229,213,0.3);}
+        .flag-icon { width: 2.2vh; height: 1.6vh; background: red; position: relative; border: 1px solid rgba(255,255,255,0.2);}
+        .flag-icon::after { content:''; position: absolute; bottom:0; left:0; width:100%; height:50%; background:white;}
+        .squad-loc { margin-top: 1.5vh; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 1.4vh; white-space: nowrap;}
+        .info-tag { display: flex; align-items: center; gap: 8px; color: #a0b2d6; }
+        .info-tag i { color: #5ce5d5; font-size: 1.6vh; width: 20px; text-align: center;}
+        
+        .top-stats { display: flex; gap: 1.5vw; align-items: center; background: rgba(0, 0, 0, 0.2); padding: 1vh 1.5vw; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(2px);}
+        .stat-item { display: flex; flex-direction: column; align-items: center; gap: 4px;}
+        .stat-icon { font-size: 2.2vh; color: #cbd5e1; filter: drop-shadow(0 2px 2px #000); }
+        .stat-val { font-size: 1.4vh; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #000;}
+
+        .ranks-container { display: flex; gap: 4vw; padding-left: 1vw;}
+        .rank-box { display: flex; flex-direction: column; align-items: center; position: relative; width: 8vw;}
+        .rank-img { height: 11vh; object-fit: contain; filter: drop-shadow(0 8px 15px rgba(0,0,0,0.9));}
+        .rank-stars { position: absolute; bottom: 2vh; display: flex; align-items: center; gap: 4px; font-size: 1.6vh; font-weight: 900; text-shadow: 1px 1px 3px #000;}
+        .rank-title { margin-top: 1vh; font-size: 1.3vh; font-weight: 700; color: #cbd5e1; white-space: nowrap;}
+
+        .titles-container { display: flex; gap: 2vw; padding-left: 1vw; }
+        .title-item { display: flex; flex-direction: column; gap: 1vh; align-items: center; }
+        .ach-title { font-size: 1.3vh; color: #8a9fc4; font-weight: 700; white-space: nowrap;}
+        
+        .hero-ring { width: 6vh; height: 6vh; border-radius: 50%; position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden; background: rgba(0,0,0,0.5);}
+        .hero-ring img { width: 100%; height: 100%; object-fit: cover;}
+        .hero-ring i { font-size: 2.5vh; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.8);}
+        .ring-gold { border: 2px solid #d4af37; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+        .ring-purple { border: 2px solid #a855f7; box-shadow: 0 0 15px rgba(168, 85, 247, 0.5); }
+        .ring-orange { border: 2px solid #f97316; box-shadow: 0 0 15px rgba(249, 115, 22, 0.5); }
+        .hero-badge { position: absolute; bottom: -5px; width: 2.2vh; height: 2.2vh; background: #991b1b; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1vh; font-weight: 900; border: 1px solid #f87171;}
+
+        .banners-row { display: flex; gap: 2vw; padding-left: 1vw; }
+        .banner-card { display: flex; align-items: center; gap: 8px; padding: 1vh 1.2vw; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); font-size: 1.2vh; font-weight: 800; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.5); white-space: nowrap;}
+        .b-guardian { background: linear-gradient(90deg, #312e81, #4338ca); border-color: #6366f1; }
+        .b-collector { background: linear-gradient(90deg, #831843, #be123c); border-color: #f43f5e; }
+        .banner-card i { font-size: 1.8vh; }
+
+        .visits-stats-row { display: flex; justify-content: space-between; align-items: flex-end; width: 100%; padding-left: 1vw;}
+        .recent-visits { display: flex; flex-direction: column; gap: 1vh; }
+        .rv-title { font-size: 1.3vh; color: #8a9fc4; font-weight: 700;}
+        .rv-pics { display: flex; gap: 6px;}
+        .rv-pics img { width: 5vh; height: 5vh; border-radius: 4px; object-fit: cover; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 4px 6px rgba(0,0,0,0.6);}
+        .match-stats { display: flex; flex-direction: column; gap: 0.5vh; text-align: right; font-size: 1.4vh; font-weight: 600; color: #cbd5e1; white-space: nowrap;}
+        .match-stats span { color: #fff; font-weight: 900; font-size: 1.6vh;}
+
+        /* ================= KOTAK ALBUM (FULL KANAN & SCROLLABLE) ================= */
+        .album-card {
+            position: absolute; top: 0; left: 0; 
+            width: 100%; /* Melebar mentok kanan */
+            height: 100%;
+            background: rgba(11, 19, 43, 0.95); /* Hampir solid, nutupin MP4 */
+            z-index: 10;
+            padding: 3vh 3vw; display: none; flex-direction: column;
+            pointer-events: auto;
+        }
+
+        .album-content { 
+            flex: 1; display: flex; gap: 2vw; padding-bottom: 2vh;
+            height: calc(100% - 6vh); 
+        }
+        
+        .album-main { 
+            flex: 1; border: 1px solid rgba(100,150,255,0.2); background: rgba(0,0,0,0.6); 
+            border-radius: 4px; display: block; overflow-y: auto; 
+            box-shadow: inset 0 10px 30px rgba(0,0,0,0.8); padding: 1vw;
+        }
+        
+        .album-main img { 
+            width: 100%; height: auto; 
+            display: block; border-radius: 4px;
+        }
+
+        /* Sidebar Album */
+        .album-sidebar { 
+            width: 16vw; min-width: 140px; display: flex; flex-direction: column; gap: 1.5vh; 
+            overflow-y: auto; padding-right: 0.5vw;
+        }
+        
+        .album-sidebar::-webkit-scrollbar, .album-main::-webkit-scrollbar { width: 6px; }
+        .album-sidebar::-webkit-scrollbar-thumb, .album-main::-webkit-scrollbar-thumb { background: rgba(100,150,255,0.3); border-radius: 3px; }
+
+        .album-fire { color: #a0b2d6; font-size: 1.5vh; font-weight: 700; text-align: center; margin-bottom: 0.5vh; display: flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0;}
+        .album-fire i { color: #e2e8f0; font-size: 1.8vh; }
+        
+        .thumb-box { 
+            width: 100%; height: 11vh; flex-shrink: 0; 
+            background: rgba(255,255,255,0.05); 
+            border: 1px solid rgba(100,150,255,0.2); border-radius: 4px; 
+            cursor: pointer; overflow: hidden; transition: 0.2s; 
+            display: flex; justify-content: center; align-items: center;
+        }
+        .thumb-box.active { border: 2px solid #fceb99; box-shadow: 0 0 15px rgba(252, 235, 153, 0.4); transform: scale(1.02); }
+        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* SETTINGS BUTTON */
+        .btn-settings {
+            position: absolute; top: 3vh; right: 3vw; z-index: 30; pointer-events: auto;
+            background: rgba(16, 40, 80, 0.8); border: 1px solid #5ce5d5; border-radius: 4px;
+            padding: 8px 15px; font-size: 1.4vh; font-weight: 700; color: #fff;
+            display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: 0.1s;
+        }
+        .btn-settings:active { transform: scale(0.95); }
+
+        /* --- SYSTEM NOTICE ALERT --- */
+        #custom-alert { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 99999; justify-content: center; align-items: center; pointer-events: auto; backdrop-filter: blur(3px); }
+        .alert-box { background: #0d172a; border: 2px solid #b0891d; border-radius: 4px; width: 50%; max-width: 380px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 15px rgba(176,137,29,0.3); display: flex; flex-direction: column;}
+        .alert-header { background: linear-gradient(90deg, transparent, rgba(176,137,29,0.3), transparent); padding: 1.5vh 0; border-bottom: 1px solid rgba(176,137,29,0.5); }
+        .alert-title { color: #fceb99; font-size: 2.2vh; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;}
+        .alert-body { padding: 3vh 2vw; }
+        .alert-msg { color: #eef2fb; font-size: 1.6vh; font-weight: 600; line-height: 1.6; }
+        .alert-footer { padding: 0 2vw 2.5vh; display: flex; justify-content: center; }
+        .btn-close-alert { background: linear-gradient(180deg, #ffe066 0%, #d4af37 50%, #996515 100%); color: #451a03; border: 1px solid #fff; padding: 1vh 3vw; font-weight: 900; border-radius: 3px; cursor: pointer; font-size: 1.5vh; letter-spacing: 1px; text-transform: uppercase;}
+        .btn-close-alert:active { filter: brightness(0.8); }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-error-modal">
+        <div class="le-box">
+            <div class="le-header">System Notice</div>
+            <div class="le-body">
+                Login error. Please improve your mindset, so that our relationship can continue to develop.
+            </div>
+            <div class="le-footer">
+                <button id="btn-le-cancel" class="le-btn le-cancel">Cancel</button>
+                <button id="btn-le-confirm" class="le-btn le-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container">
+        
+        <nav class="sidebar">
+            <i class="fa-solid fa-arrow-left-long back-btn" id="btn-back"></i>
+            <div class="menu-list">
+                <div class="menu-item active" id="menu-profile"><span>Profile</span></div>
+                <div class="menu-item" id="menu-album"><span>Album</span></div>
+                <div class="menu-item locked-menu">Collection <i class="fa-solid fa-angle-down"></i></div>
+                <div class="menu-item clickable-menu">History</div>
+                <div class="menu-item locked-menu">Battlefield <span class="menu-tag">NEW</span> <i class="fa-solid fa-angle-down" style="margin-left:auto;"></i></div>
+                <div class="menu-item locked-menu">Live Stream</div>
+                <div class="menu-item locked-menu">Social <i class="fa-solid fa-angle-down"></i></div>
+                <div class="menu-item locked-menu">Account <span class="menu-tag">NEW</span></div>
+            </div>
+        </nav>
+
+        <main class="main-wrapper">
+            <video id="bg-video" class="video-bg" src="bg-profile.mp4" loop playsinline></video>
+
+            <div class="btn-settings" id="btn-main-settings"><i class="fa-solid fa-gear"></i> Settings <span class="menu-tag" style="position:absolute; top:-8px; right:-8px;">NEW</span></div>
+
+            <div class="profile-card" id="profile-card">
+                <div class="section-header">PROFILE</div>
+
+                <div class="top-info">
+                    <div class="top-info-left">
+                        <div class="avatar-box"><img src="profile.png" class="avatar-img" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="user-details">
+                            <div class="user-name">Gga.</div>
+                            <div class="id-text">ID: - (2528)</div>
+                            <div class="badges-row">
+                                <div class="badge-lvl"><i class="fa-solid fa-crown" style="font-size:1vh;"></i> 74</div>
+                                <div class="badge-icon"><i class="fa-solid fa-mars"></i></div>
+                                <div class="flag-icon"></div>
+                            </div>
+                            <div class="squad-loc">
+                                <div class="info-tag"><i class="fa-solid fa-location-dot"></i> Indonesia/Jawa Barat</div>
+                                <div class="info-tag"><i class="fa-solid fa-shield"></i> <span style="color:#fff;">CA</span> Clash Allies</div>
+                                <div class="info-tag" style="color:#f43f5e;"><i class="fa-solid fa-heart"></i> Maira (Bucin Lvl. Max)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="top-stats">
+                        <div class="stat-item"><i class="fa-solid fa-fire stat-icon"></i><span class="stat-val">147.8k</span></div>
+                        <div class="stat-item"><i class="fa-solid fa-gift stat-icon"></i><span class="stat-val">160</span></div>
+                        <div class="stat-item"><i class="fa-solid fa-thumbs-up stat-icon"></i><span class="stat-val">119</span></div>
+                    </div>
+                </div>
+
+                <div class="ranks-container">
+                    <div class="rank-box">
+                        <img src="logorank.png" class="rank-img" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png'">
+                        <div class="rank-stars" style="color:#e879f9;"><i class="fa-solid fa-star"></i> 44</div>
+                        <div class="rank-title">Current Rank</div>
+                    </div>
+                    <div class="rank-box">
+                        <img src="logohighrank.png" class="rank-img" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png'">
+                        <div class="rank-stars" style="color:#e879f9;"><i class="fa-solid fa-star"></i> 68</div>
+                        <div class="rank-title">Highest Rank</div>
+                    </div>
+                    <div class="rank-box">
+                        <img src="medal.png" class="rank-img" style="height:8vh; margin-top:2vh;" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png'">
+                        <div class="rank-title" style="margin-top: 2.5vh;">Mythic Medal</div>
+                    </div>
+                </div>
+
+                <div class="titles-container">
+                    <div class="title-item">
+                        <div class="ach-title">Weekly Champion*1</div>
+                        <div class="hero-ring ring-gold"><img src="favorite.png" onerror="this.src='https://via.placeholder.com/100'"><div class="hero-badge">M</div></div>
+                    </div>
+                    <div class="title-item"><div class="ach-title">Death Messenger</div><div class="hero-ring ring-purple"><i class="fa-solid fa-skull"></i></div></div>
+                    <div class="title-item"><div class="ach-title">Man of Steel</div><div class="hero-ring ring-orange"><i class="fa-solid fa-shield-halved"></i></div></div>
+                </div>
+
+                <div class="banners-row">
+                    <div class="banner-card b-guardian"><i class="fa-solid fa-dragon"></i> Guardian Lv.4</div>
+                    <div class="banner-card b-collector"><i class="fa-solid fa-gem"></i> Renowned Collector II</div>
+                </div>
+
+                <div class="visits-stats-row">
+                    <div class="recent-visits">
+                        <div class="rv-title">Recent Visits</div>
+                        <div class="rv-pics">
+                            <img src="foto1.jpeg" onerror="this.src='https://via.placeholder.com/80'">
+                            <img src="foto2.jpeg" onerror="this.src='https://via.placeholder.com/80'">
+                            <img src="foto3.jpeg" onerror="this.src='https://via.placeholder.com/80'">
+                        </div>
+                    </div>
+                    <div class="match-stats">
+                        <div>Matches Played: <span>8199</span></div>
+                        <div>Likes: <span>4124</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="album-card" id="album-card">
+                <div class="section-header">PERSONAL ALBUM</div>
+                <div class="album-content">
+                    <div class="album-main">
+                        <img id="main-album-img" src="foto1.jpeg" onerror="this.src='https://via.placeholder.com/600'">
+                    </div>
+                    <div class="album-sidebar">
+                        <div class="album-fire"><i class="fa-solid fa-fire"></i> 147760</div>
+                        <div class="thumb-box active" onclick="changeAlbum('foto1.jpeg', this)"><img src="foto1.jpeg" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="thumb-box" onclick="changeAlbum('foto2.jpeg', this)"><img src="foto2.jpeg" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="thumb-box" onclick="changeAlbum('foto3.jpeg', this)"><img src="foto3.jpeg" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="thumb-box" onclick="changeAlbum('foto4.jpeg', this)"><img src="foto4.jpeg" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="thumb-box" onclick="changeAlbum('logo.jpeg', this)"><img src="logo.jpeg" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="thumb-box" onclick="changeAlbum('profile.png', this)"><img src="profile.png" onerror="this.src='https://via.placeholder.com/150'"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="custom-alert">
+        <div class="alert-box">
+            <div class="alert-header"><h2 class="alert-title">SYSTEM NOTICE</h2></div>
+            <div class="alert-body"><p class="alert-msg" id="alert-msg-text">Pesan di sini.</p></div>
+            <div class="alert-footer"><button class="btn-close-alert" id="btn-close-alert">CONFIRM</button></div>
+        </div>
+    </div>
+
+    <script>
+        const loginErrorModal = document.getElementById('login-error-modal');
+        const btnCancel = document.getElementById('btn-le-cancel');
+        const btnConfirm = document.getElementById('btn-le-confirm');
+        const bgVideo = document.getElementById('bg-video');
+
+        const customAlert = document.getElementById('custom-alert');
+        const alertMsgText = document.getElementById('alert-msg-text');
+        const btnCloseAlert = document.getElementById('btn-close-alert');
+
+        // ==== AUDIO & VIDEO TRIGGER DARI FAKE ERROR ====
+        const unlockMedia = () => {
+            loginErrorModal.style.display = 'none';
+            bgVideo.muted = false;
+            bgVideo.play().catch(e => console.log("Video play error: ", e));
+        };
+
+        btnCancel.addEventListener('click', unlockMedia);
+        btnConfirm.addEventListener('click', unlockMedia);
+
+        // ==== KEMBALI KE HOME DENGAN PARAMETER URL ====
+        document.getElementById('btn-back').addEventListener('click', () => {
+            document.body.style.transition = 'opacity 0.5s ease-in-out';
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                window.location.href = 'index.html?return=true'; 
+            }, 500);
+        });
+
+        // ==== MENU SWITCHER (PROFILE & ALBUM) ====
+        const menuProfile = document.getElementById('menu-profile');
+        const menuAlbum = document.getElementById('menu-album');
+        const profileCard = document.getElementById('profile-card');
+        const albumCard = document.getElementById('album-card');
+        const btnMainSettings = document.getElementById('btn-main-settings');
+
+        menuProfile.addEventListener('click', () => {
+            menuProfile.classList.add('active');
+            menuAlbum.classList.remove('active');
+            profileCard.style.display = 'flex';
+            albumCard.style.display = 'none';
+            // Munculin tombol settings lagi
+            btnMainSettings.style.display = 'flex';
+        });
+
+        menuAlbum.addEventListener('click', () => {
+            menuAlbum.classList.add('active');
+            menuProfile.classList.remove('active');
+            profileCard.style.display = 'none';
+            albumCard.style.display = 'flex';
+            // Sembunyiin tombol settings pas di album
+            btnMainSettings.style.display = 'none';
+        });
+
+        // ==== ALBUM THUMBNAIL LOGIC ====
+        function changeAlbum(src, element) {
+            document.getElementById('main-album-img').src = src;
+            document.querySelectorAll('.thumb-box').forEach(tb => tb.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // ==== MENU LAINNYA ====
+        const showAlert = (msg) => {
+            alertMsgText.innerText = msg;
+            customAlert.style.display = 'flex';
+        };
+
+        btnCloseAlert.addEventListener('click', () => customAlert.style.display = 'none');
+
+        document.querySelectorAll('.locked-menu').forEach(menu => {
+            menu.addEventListener('click', () => showAlert('Pilih yang bisa di pencet sayang'));
+        });
+
+        document.querySelectorAll('.clickable-menu').forEach(menu => {
+            menu.addEventListener('click', () => showAlert('Halaman ' + menu.innerText + ' belum dibuat sayang.'));
+        });
+    </script>
+</body>
+</html>

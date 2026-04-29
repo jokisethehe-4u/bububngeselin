@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maira's POV - Mobile Legends Parody (Cockpit Edition)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* RESET & DASAR */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        html, body { 
+            width: 100%; height: 100%; overflow: hidden; 
+            background: #000; color: #fff; 
+            user-select: none; -webkit-tap-highlight-color: transparent; 
+        }
+
+        /* 1. PORTRAIT LOCK */
+        #portrait-lock {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 99999; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;
+        }
+        .rotate-icon { font-size: 40px; color: #fff; margin-bottom: 20px; animation: spinRotate 2s infinite ease-in-out; }
+        @keyframes spinRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(-90deg); } }
+        #portrait-lock h1 { font-weight: 900; color: #fff; font-size: 24px; margin-bottom: 12px; letter-spacing: 4px; }
+        #portrait-lock p { color: #fff; font-size: 10px; font-weight: 600; opacity: 0.8; }
+        @media screen and (orientation: portrait) {
+            body.require-landscape #portrait-lock { display: flex !important; }
+            body.require-landscape #main-app { display: none !important; }
+        }
+
+        /* 2. SCREEN MMAIRAGEMENT (GHOST LAYER TRICK) */
+        #main-app { width: 100%; height: 100%; position: relative; overflow: hidden; }
+        .screen { 
+            width: 100%; height: 100%; position: absolute; top: 0; left: 0; 
+            background: #000; z-index: 10; 
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .screen.active { 
+            opacity: 1; z-index: 20; pointer-events: auto; 
+        }
+        
+        /* 3. START SCREEN & HINTS */
+        #start-screen { cursor: pointer; flex-direction: column; gap: 4vh; }
+        .btn-tap-start { font-weight: 900; font-size: 14px; color: #DAA520; background: none; border: none; letter-spacing: 6px; text-shadow: 0 0 15px rgba(218, 165, 32, 0.6); animation: pulseText 2s infinite ease-in-out; }
+        @keyframes pulseText { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.98); } }
+        .start-hint { font-size: 1.2vh; color: rgba(255,255,255,0.5); text-align: center; line-height: 1.6; letter-spacing: 1px;}
+        .tap-continue-text { position: absolute; bottom: 15%; font-weight: 700; font-size: 1.8vh; color: #fff; letter-spacing: 2px; animation: pulseText 1.5s infinite; display: none; text-shadow: 0 0 10px rgba(255,255,255,0.5);}
+
+        /* 4. VIDEO & MOONTON */
+        .full-video { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1; }
+        #step-moonton { cursor: pointer; } 
+        .moonton-container { display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; animation: fadeMoonton 1.5s ease-out forwards; }
+        @keyframes fadeMoonton { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+        .maira-logo { width: 45vh; height: 45vh; border-radius: 50%; object-fit: cover; border: none; box-shadow: 0 0 40px rgba(255, 255, 255, 0.5); margin-bottom: 25px; }
+        .moonton-text { font-weight: 900; color: #fff; font-size: 10vh; letter-spacing: 10px; text-shadow: 4px 4px 15px rgba(255,255,255,0.5); text-align: center; }
+
+        /* =========================================
+           5. MLBB LOBBY UI (HOME) - DIPERBESAR
+           ========================================= */
+        .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
+        .clickable { pointer-events: auto; cursor: pointer; transition: transform 0.1s ease, filter 0.1s ease; }
+        .clickable:active { transform: scale(0.96); filter: brightness(0.8); }
+
+        #matchmaking-banner {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%) translateY(-100%);
+            width: 25vw; height: 8.5vh;
+            background: linear-gradient(180deg, #001a4d 0%, #003399 100%);
+            clip-path: polygon(2.5vh 0, calc(100% - 2.5vh) 0, 100% 100%, 0 100%);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 50; padding: 0 2vw; box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #matchmaking-banner.show { transform: translateX(-50%) translateY(0); }
+        .mm-content { display: flex; align-items: center; gap: 1.5vw; }
+        .mm-icon { color: #fceb99; font-size: 3.5vh; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.8));}
+        .mm-text-group { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+        #mm-status { font-size: 1.8vh; font-weight: 800; color: #fff; letter-spacing: 0.5px;}
+        #mm-timer { font-size: 3.5vh; font-weight: 900; color: #fff; text-shadow: 0 2px 4px #000;}
+
+        /* TOP BAR */
+        .top-bar { position: absolute; top: 0; left: 0; width: 100%; padding: 2vh 3vw; display: flex; justify-content: space-between; align-items: flex-start; z-index: 11; background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 100%); }
+        .profile-wrapper { display: flex; align-items: center; gap: 12px; }
+        .profile-container { position: relative; width: 9vh; height: 9vh; border: 2px solid rgba(255,255,255,0.5); border-radius: 4px; box-shadow: 0 0 10px rgba(0, 0, 100, 0.3); overflow: hidden; }
+        .profile-pic { width: 100%; height: 100%; object-fit: cover; }
+        .level-badge { position: absolute; top: 50%; right: -10px; transform: translateY(-50%); background: linear-gradient(135deg, #001a4d, #002db3); color: #fff; font-size: 1.5vh; font-weight: 900; padding: 2px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .profile-info { display: flex; flex-direction: column; }
+        .profile-name { font-size: 2.5vh; font-weight: 800; color: #f4f6fb; display: flex; align-items: center; gap: 6px;}
+        .profile-name i { font-size: 1.2vh; opacity: 0.7; }
+        .profile-sub { display: flex; gap: 4px; margin-top: 2px; }
+        .p-icon { width: 2.8vh; height: 2.8vh; background: rgba(0,0,0,0.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4vh; border: 1px solid rgba(255,255,255,0.2); color: #ccc;}
+        .p-icon.gold { color: #fceb99; border-color: rgba(252, 235, 153, 0.4); }
+
+        .currency-container { display: flex; align-items: center; gap: 1.5vw; transform: translateX(2vw); }
+        .currency-box { display: flex; align-items: center; gap: 5px; font-size: 2vh; font-weight: 800; background: rgba(0,0,50,0.5); padding: 4px 10px; border-radius: 20px; backdrop-filter: blur(2px); border: 1px solid rgba(100,100,255,0.2); }
+        .c-icon { font-size: 2vh; }
+        .c-bp { color: #e5b35c; }
+        .c-ticket { color: #fceb99; }
+        .c-diamond { color: #5ce5d5; }
+        .c-plus { background: rgba(255,255,255,0.15); border-radius: 50%; width: 2.5vh; height: 2.5vh; display: flex; align-items: center; justify-content: center; font-size: 1.5vh; margin-left: 5px; color: #fff; border: 1px solid rgba(255,255,255,0.3);}
+
+        .top-right-icons { display: flex; align-items: center; gap: 1.5vw; }
+        .tr-btn { font-size: 2.8vh; color: rgba(255,255,255,0.9); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.8)); }
+
+        /* LEFT SIDEBAR */
+        .left-sidebar { position: absolute; left: 1.5vw; top: 14vh; display: flex; flex-direction: column; gap: 2vh; width: 16vw; max-width: 200px; }
+        .promo-banner { width: 100%; height: 7vh; background: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=300&q=80') center/cover; border-radius: 4px; border: 1px solid rgba(91, 210, 255, 0.3); position: relative; box-shadow: 0 4px 6px rgba(0,0,0,0.5); overflow: hidden; }
+        .banner-label { position: absolute; bottom: 3px; left: 5px; font-size: 1.4vh; font-weight: 700; color: #fff; text-shadow: 1px 1px 2px #000; }
+        .banner-tag { position: absolute; top: 0; left: 0; font-size: 1.2vh; font-weight: 800; padding: 3px 8px; border-radius: 0 0 6px 0; z-index: 2;}
+        .tag-soon { background: linear-gradient(90deg, #003d99, #001a4d); color: white; }
+        .tag-free { background: linear-gradient(90deg, #d82b2b, #8a0b0b); color: white; }
+
+        .l-menu-list { display: flex; flex-direction: column; gap: 1.5vh; margin-top: 0.5vh; align-items: flex-start; padding-left: 0.5vw;}
+        .l-icon-btn { display: flex; align-items: center; gap: 10px; font-size: 1.8vh; font-weight: 600; color: rgba(255,255,255,0.85); text-shadow: 1px 1px 2px #000;}
+        .l-icon-circle { width: 5vh; height: 5vh; font-size: 2.5vh; display: flex; justify-content: center; align-items: center; text-shadow: none;}
+        
+        .starlight-cards-icon { position: relative; width: 5.5vh; height: 5.5vh; display: flex; align-items: center; justify-content: center; }
+        .s-card { position: absolute; width: 3vh; height: 4vh; background: linear-gradient(135deg, #002db3, #001a4d); border: 1px solid rgba(91, 210, 255, 0.4); border-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.5);}
+        .s-card:nth-child(1) { transform: rotate(-15deg) translateX(-5px); }
+        .s-card:nth-child(2) { transform: rotate(15deg) translateX(5px); }
+        .s-card:nth-child(3) { z-index: 2; display: flex; justify-content: center; align-items: center; background: linear-gradient(180deg, #001a4d, #003399); }
+        .s-card-m { font-size: 2.5vh; font-weight: 900; color: #5ce5d5; text-shadow: 0 0 5px #5ce5d5; font-family: sans-serif;}
+        .notif-badge { position: absolute; top: -2px; right: -2px; background: #d82b2b; color: #fff; font-size: 1.2vh; font-weight: 900; width: 2.2vh; height: 2.2vh; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 1px solid #fff; z-index: 3;}
+
+        /* RIGHT SIDEBAR (FRIENDS) */
+        .right-sidebar { position: absolute; right: 2vw; top: 14vh; width: 22vw; max-width: 300px; display: flex; flex-direction: column; }
+        .f-item { display: flex; align-items: center; gap: 12px; padding: 1.2vh 0.5vw; border-radius: 6px; margin-bottom: 4px; background: transparent; transition: background 0.2s;}
+        .f-item:hover { background: rgba(0, 100, 255, 0.1); }
+        .f-avatar-box { position: relative; width: 7vh; height: 7vh; border: 2px solid rgba(0, 0, 0, 0.3); box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8); display: flex; justify-content: center; align-items: center;}
+        .f-pic { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+        .f-flag { position: absolute; top: -4px; left: -4px; width: 2vh; height: 2vh; border-radius: 50%; background: #fff; border: 1px solid #000; overflow: hidden; display: flex; z-index: 2;}
+        .f-flag::after { content:''; width: 50%; height: 100%; background: red;} 
+        .f-details { display: flex; flex-direction: column; flex: 1; line-height: 1.2;}
+        .f-name { font-size: 1.8vh; font-weight: 600; color: #eef2fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14vw; }
+        .f-rank-row { display: flex; align-items: center; gap: 5px; margin-top: 2px;}
+        .f-rank-icon { width: 2.5vh; height: 2.5vh; object-fit: contain; }
+        .f-star-text { font-size: 1.5vh; color: #fff; font-weight: 700;}
+        .f-status-box { display: flex; align-items: center; gap: 4px; background: rgba(0, 100, 255, 0.3); padding: 2px 6px; border-radius: 2px; font-size: 1.4vh;}
+        .f-status-text { font-size: 1.4vh; font-weight: 600;}
+        .status-match { color: #f5a623; }
+        .status-online { color: #5ce5d5; }
+        .f-add-btn { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 0.5vh; color: #5ce5d5; font-size: 1.8vh; font-weight: 800; background: rgba(0,0,50,0.5); padding: 8px; border-radius: 4px; border: none; }
+
+        /* BOTTOM AREA */
+        .bottom-ui-wrapper { position: absolute; bottom: 0; left: 0; width: 100%; height: 12vh; display: flex; align-items: flex-end; justify-content: space-between; z-index: 12; padding: 0 1vw 1vh 1vw; }
+        .bottom-left-area { display: flex; align-items: flex-end; gap: 1vw; width: 30%; position: relative; padding-bottom: 1vh;}
+        .starlight-bot { position: relative; width: 10vh; height: 10vh; display: flex; justify-content: center; align-items: center;}
+        .sl-frame { position: absolute; width: 100%; height: 100%; border: 2px solid rgba(91, 210, 255, 0.6); transform: skewX(-15deg); background: rgba(0,0,0,0.5); }
+        .sl-pic { width: 85%; height: 85%; object-fit: cover; z-index: 2; transform: skewX(-15deg);}
+        .sl-lvl { position: absolute; bottom: -8px; left: 5px; background: #d82b2b; font-size: 1.6vh; font-weight: 900; padding: 2px 6px; z-index: 3; border: 1px solid #fff; transform: skewX(-15deg);}
+        
+        .chat-container { display: flex; flex-direction: column; gap: 5px; width: 100%; max-width: 350px;}
+        .chat-ticker { display: flex; align-items: center; gap: 5px; font-size: 1.5vh; color: rgba(255,255,255,0.8); background: rgba(0,0,50,0.6); padding: 4px 10px; border-radius: 10px; width: fit-content; border: 1px solid rgba(100,100,255,0.2);}
+        .chat-ticker i { color: #5ce5d5; font-size: 1.6vh; }
+        .chat-bar { display: flex; align-items: center; background: rgba(0,0,40,0.8); border: 1px solid rgba(100, 100, 255, 0.4); border-radius: 20px; padding: 1vh 1vw; font-size: 1.6vh; color: rgba(255,255,255,0.7); gap: 8px;}
+
+        .bottom-nav-container { display: flex; align-items: center; justify-content: center; gap: 2.5vw; height: 7vh; position: relative; padding: 0 4vw;}
+        .bn-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(0,0,128,0.5) 0%, rgba(0,30,80,0.5) 100%); clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); border-top: 1px solid rgba(100, 100, 255, 0.4); border-bottom: 1px solid rgba(0,0,0,0.5); z-index: 0; backdrop-filter: blur(3px); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.4vh; font-weight: 800; color: rgba(255,255,255,0.9); text-transform: uppercase; position: relative; z-index: 1;}
+        .nav-icon { font-size: 3vh; color: #fff; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); }
+        
+        .floating-gift { position: absolute; top: -4.5vh; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #6b21a8, #312e81); padding: 3px 10px; border-radius: 3px; border: 1px solid rgba(167, 139, 250, 0.5); font-size: 1.4vh; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 4px; white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,0.5); z-index: 10; }
+
+        .bottom-right-area { display: flex; align-items: flex-end; justify-content: flex-end; width: 35%; position: relative; padding-bottom: 1vh;}
+        .mode-btn { position: relative; background: linear-gradient(180deg, #003399 0%, #001a4d 100%); height: 10vh; width: 8vw; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; transform: skewX(-15deg); border: none; box-shadow: -4px 0 10px rgba(0,0,0,0.5); border-radius: 4px; margin-right: -1vw; overflow: hidden; }
+        .mode-btn::after { content: ''; position: absolute; top: 0; left: -50%; width: 50%; height: 100%; background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%); transform: skewX(-25deg); animation: shine 5s infinite; }
+        .mode-content { transform: skewX(15deg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-right: 1vw;}
+        .mode-btn span { font-size: 1.4vh; color: #99ccff; font-weight: 800; margin-top: 2px; text-transform: uppercase;}
+        .mode-icon { font-size: 2.8vh; color: #5ce5d5; }
+
+        .ranked-btn-wrapper { display: flex; align-items: center; height: 12vh; width: 28vw; max-width: 320px; position: relative; z-index: 3; cursor: pointer; transition: filter 0.1s; }
+        .ranked-btn-wrapper:active { filter: brightness(0.8); }
+        .home-rank-logo { height: 16vh; z-index: 4; margin-right: -3vw; margin-top: -1.5vh; filter: drop-shadow(-4px 4px 5px rgba(0,0,0,0.6)); }
+
+        .ranked-btn-gold { background: linear-gradient(90deg, #ffe066 0%, #f5b027 40%, #b86e0b 100%); flex: 1; height: 100%; transform: skewX(-15deg); border-radius: 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.6), inset 0 0 20px rgba(100, 50, 0, 0.6); overflow: hidden; position: relative; padding-left: 2vw; }
+        .ranked-btn-gold::after { content: ''; position: absolute; top: 0; left: -50%; width: 50%; height: 100%; background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%); transform: skewX(-25deg); animation: shine 4s infinite; }
+        .r-content { transform: skewX(15deg); display: flex; flex-direction: column; align-items: center; z-index: 2; }
+        .r-stars { font-size: 1.8vh; font-weight: 900; color: #573300; display: flex; align-items: center; gap: 5px; margin-bottom: -2px; text-shadow: 1px 1px 0 rgba(255,255,255,0.4); }
+        .star-icon { color: #fceb99; font-size: 2vh; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+        .r-text { font-size: 4.5vh; font-weight: 900; color: #2e1a00; letter-spacing: 2.5px; text-shadow: 1px 1px 0px rgba(255,255,255,0.5); }
+
+        /* =========================================
+           6. RANKED LOBBY SCREEN
+           ========================================= */
+        #step-ranked-lobby { background: #050a15; flex-direction: column; justify-content: space-between; }
+        .rl-bg { position: absolute; width: 100%; height: 100%; top: 0; left: 0; background-image: url('bg-lobby.jpg'); background-size: cover; background-position: center; z-index: 0; opacity: 1; }
+        .rl-layer { position: relative; z-index: 10; width: 100%; height: 100%; display: flex; flex-direction: column; }
+        
+        .rl-top { position: absolute; top: 0; left: 0; width: 100%; height: 8vh; display: flex; justify-content: space-between; align-items: center; padding: 0 2vw; background: linear-gradient(180deg, rgba(0,5,20,0.9) 0%, transparent 100%); }
+        .rl-top-left { display: flex; align-items: center; gap: 1.5vw; }
+        .btn-back { font-size: 3vh; color: #eef2fb; cursor: pointer; text-shadow: 0 2px 4px rgba(0,0,0,0.8); transition: transform 0.1s; }
+        .btn-back:active { transform: scale(0.9); }
+        .rl-title { font-size: 2.5vh; font-weight: 800; color: #eef2fb; display: flex; align-items: center; gap: 8px; text-shadow: 1px 1px 3px #000;}
+        .rl-title span { color: #5ce5d5; } 
+        .rl-top-icons { display: flex; gap: 1vw; font-size: 2vh; color: #0abde3; }
+        .rl-top-right { display: flex; gap: 1.5vw; font-size: 2vh; align-items: center; color: #0abde3; padding-right: 18vw;}
+
+        .rl-center { display: flex; justify-content: center; align-items: center; gap: 0.5vw; position: absolute; top: 16vh; left: 4vw; }
+        .rl-slot { width: 14.5vw; max-width: 190px; height: 60vh; position: relative; display: flex; flex-direction: column; align-items: center; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5vh), 50% 100%, 0 calc(100% - 2.5vh)); opacity: 0; }
+        
+        .card-enter-anim { animation: dropDownFade 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes dropDownFade { 0% { transform: translateY(-50px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+        .rl-player { background: linear-gradient(180deg, #d4af37 0%, #785a11 50%, #3a2a05 100%); border: 2px solid #fceb99; box-shadow: inset 0 0 20px rgba(255, 200, 0, 0.4), 0 10px 20px rgba(0,0,0,0.6); overflow: hidden; animation-delay: 0.1s; }
+        .rl-player-lines { position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255, 255, 255, 0.08) 4px, rgba(255, 255, 255, 0.08) 8px); z-index: 0; pointer-events: none; animation: panLines 10s linear infinite; }
+        @keyframes panLines { 0% { transform: translate(0, 0); } 100% { transform: translate(-50px, -50px); } }
+        .rl-sparkle { position: absolute; width: 50%; height: 100%; top:0; left:-100%; z-index: 2; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent); transform: skewX(-25deg); animation: cardShineLive 3s ease-in-out infinite; }
+        @keyframes cardShineLive { 0% { left: -100%; } 50% { left: 200%; } 100% { left: 200%; } }
+        
+        .rl-top-accent { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 2.5vh; height: 1.5vh; background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 3;}
+        .rl-player-header { width: 100%; display: flex; justify-content: space-between; padding: 1vh 1vh 0; z-index: 3;}
+        .rl-ping { color: #4ade80; font-size: 1.2vh; font-weight: 800; }
+        .rl-avatar-wrap { position: relative; width: 7.5vh; height: 7.5vh; margin-top: 1.5vh; display: flex; justify-content: center; align-items: center; z-index: 3;}
+        .rl-avatar { width: 100%; height: 100%; object-fit: cover; border: 2px solid #c7a84e;}
+        .rl-avatar-flag { position: absolute; top: -2px; left: -2px; width: 2vh; height: 2vh; border-radius: 50%; background: #fff; border: 1px solid #000; overflow: hidden; display: flex; z-index: 4;}
+        .rl-avatar-flag::after { content:''; width: 50%; height: 100%; background: red;} 
+        .rl-name { font-size: 1.8vh; font-weight: 500; color: #ffffff; margin-top: 1vh; z-index: 3;}
+        .rl-rank-emblem { width: 13vh; height: 13vh; margin-top: 2vh; margin-bottom: 13px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6)); z-index: 3;}
+        .rl-rank-text { display: flex; flex-direction: column; align-items: center; margin-top: 0.5vh; z-index: 3;}
+        .rl-rt-title { font-size: 1.5vh; font-weight: 600; color: rgba(255,255,255,0.7); z-index: 3; }
+        .rl-rt-stars { font-size: 1.4vh; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 4px; z-index: 3; margin-top: 2px;}
+        .rl-player-bottom-icon { position: absolute; bottom: 3vh; width: 3.5vh; height: 3.5vh; background: linear-gradient(135deg, #001a4d, #00509e); display: flex; justify-content: center; align-items: center; box-shadow: 0 0 8px #0abde369, inset 0 0 5px #0abde3; z-index: 3;}
+        .rl-player-bottom-icon::after { content: 'Z'; color: #eef2fb; font-weight: 900; font-size: 2vh; font-style: italic; text-shadow: 0 0 5px #0abde3; }
+
+        .rl-empty { background: linear-gradient(180deg, rgba(10, 30, 70, 0.8) 0%, rgba(10, 30, 70, 0.3) 60%, transparent 100%); border-left: 1px solid rgba(100,150,255,0.3); border-right: 1px solid rgba(100,150,255,0.3); border-top: 1px solid rgba(100,150,255,0.3); justify-content: flex-start; }
+        .rl-empty .rl-top-accent { background: #0abde3; }
+        .rl-empty-q { width: 3.5vh; height: 3.5vh; border: 1px solid #0abde3; color: #0abde3; display: flex; justify-content: center; align-items: center; font-size: 2vh; font-weight: 900; background: rgba(10, 189, 227, 0.1); box-shadow: 0 0 10px rgba(10, 189, 227, 0.3); margin-top: 26vh; }
+        .rl-empty:nth-child(2) { animation-delay: 0.2s; }
+        .rl-empty:nth-child(3) { animation-delay: 0.3s; }
+        .rl-empty:nth-child(4) { animation-delay: 0.4s; }
+        .rl-empty:nth-child(5) { animation-delay: 0.5s; }
+
+        .rl-right-sidebar { position: absolute; right: 0; top: 10vh; width: 18vw; max-width: 240px; height: 75vh; display: flex; flex-direction: column; background: rgba(0, 10, 30, 0.8); border-left: 1px solid rgba(100,150,255,0.2); padding-top: 1vh; backdrop-filter: blur(4px);}
+        .rl-tabs { display: flex; justify-content: space-around; border-bottom: 1px solid rgba(100,150,255,0.2); padding-bottom: 1vh; margin-bottom: 1vh; color: #0abde3; font-size: 1.5vh;}
+        .rl-tabs i { cursor: pointer; padding: 5px; border-bottom: 2px solid transparent;}
+        .rl-tabs i.active { border-bottom-color: #5ce5d5; color: #fff;}
+        .rl-f-header { font-size: 1.4vh; font-weight: 800; color: #fff; text-align: center; margin-bottom: 1vh; text-transform: uppercase; letter-spacing: 1px;}
+        .rl-f-list { overflow-y: auto; flex: 1; padding: 0 1vw; display: flex; flex-direction: column; gap: 5px;}
+        .rl-sidebar-bottom { height: 6vh; border-top: 1px solid rgba(100,150,255,0.2); display: flex; align-items: center; justify-content: space-between; padding: 0 0.5vw; }
+        .s40-logo { width: 7vw; height: 4vh; background: linear-gradient(90deg, #0b2b60, #144eb3); border-left: 3px solid #5ce5d5; display: flex; align-items: center; justify-content: center; color: #fff; font-style: italic; font-weight: 900; font-size: 1.8vh; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+        .btn-recruit { width: 9vw; height: 4vh; background: linear-gradient(180deg, #0ea5e9, #0284c7); color: #fff; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 1.1vh; font-weight: 700; border: 1px solid #7dd3fc; cursor: pointer; text-align: left; line-height: 1.1; padding: 0 5px;}
+        .btn-recruit i { font-size: 1.5vh; }
+
+        .rl-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 10vh; display: flex; align-items: center; justify-content: space-between; padding: 0 2vw; background: linear-gradient(0deg, rgba(0,0,0,0.8) 0%, transparent 100%); z-index: 10;}
+        .rl-bot-left { display: flex; align-items: center; gap: 1vw; }
+        .rl-mic-btn { width: 4.5vh; height: 4.5vh; border-radius: 50%; background: rgba(0,50,100,0.6); display: flex; justify-content: center; align-items: center; color: #0abde3; font-size: 2vh; border: 1px solid rgba(100,150,255,0.3); position: relative;}
+        .rl-mic-btn::after { content:''; position: absolute; width: 2px; height: 3vh; background: #ff4444; transform: rotate(45deg); }
+        .rl-chat-box { display: flex; align-items: center; background: rgba(0,20,50,0.8); border: 1px solid rgba(100,150,255,0.3); padding: 0.8vh 1vw; font-size: 1.4vh; color: rgba(255,255,255,0.5); width: 20vw; gap: 10px; border-radius: 4px; }
+        .rl-chat-box i { color: #0abde3; font-size: 1.8vh;}
+
+        .rl-bot-center { position: absolute; left: 45%; transform: translateX(-50%); bottom: 2vh; }
+        .btn-start-game { background: linear-gradient(180deg, #ffe066 0%, #d4af37 50%, #996515 100%); width: 25vw; height: 6.5vh; display: flex; justify-content: center; align-items: center; font-size: 2.5vh; font-weight: 900; color: #451a03; text-transform: uppercase; letter-spacing: 1px; clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%); box-shadow: 0 0 15px rgba(255, 200, 0, 0.4); cursor: pointer; transition: filter 0.1s; border: 1px solid #fff; }
+        .btn-start-game:active { filter: brightness(0.8); }
+        .btn-start-game.disabled { filter: grayscale(1); pointer-events: none; }
+
+        .rl-bot-right { display: flex; align-items: center; gap: 1vw; padding-right: 18vw; }
+        .rl-social-btn { width: 4vh; height: 4vh; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #fff; font-size: 2vh; }
+        .rl-fb { background: #1877f2; }
+        .rl-wa { background: #25d366; }
+
+        /* =========================================
+           7. MATCH READY SCREEN (COCKPIT EDITION)
+           ========================================= */
+        #step-match-ready { background: #000; overflow: hidden; }
+        .mr-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('bg-matchmaking.png') center/cover no-repeat; z-index: 0;}
+        .mr-crystal { position: absolute; top: 10vh; left: 50%; transform: translateX(-50%); width: 30vw; height: 75vh; background: transparent; display: flex; flex-direction: column; align-items: center; padding-top: 10vh; z-index: 5;}
+        .mr-countdown { font-size: 10vh; font-weight: 900; color: #fff; text-shadow: 0 0 20px #fceb99, 2px 2px 5px #000; line-height: 1; z-index: 7;}
+        .mr-accept-count { font-size: 2.5vh; font-weight: 900; color: #4ade80; text-shadow: 0 0 5px #000; z-index: 7; margin-top: 1vh;}
+        
+        .mr-player-slot { position: absolute; bottom: 15vh; width: 14vh; height: 14vh; z-index: 10; border: 3px solid #0abde3; background: #000; box-shadow: 0 0 30px rgba(10, 189, 227, 0.8); transform: scale(0); animation: popPlayer 0.5s 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popPlayer { to { transform: scale(1); } }
+        .mr-avatar-img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) brightness(0.4); transition: filter 0.3s ease; }
+        .mr-avatar-img.accepted { filter: grayscale(0%) brightness(1); } 
+        .mr-flag { position: absolute; top: 0; left: 0; width: 3.5vh; height: 3.5vh; border-radius: 50%; background: #fff; border: 1px solid #000; overflow: hidden; display: flex; z-index: 11;}
+        .mr-flag::after { content:''; width: 50%; height: 100%; background: red;} 
+
+        .mr-gf-reminder { position: absolute; bottom: 23vh; left: 58%; width: 22vw; background: linear-gradient(90deg, rgba(14, 165, 233, 0.95), rgba(2, 132, 199, 0.95)); padding: 1.5vh 1.5vw; border: 1px solid #7dd3fc; color: #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.6); z-index: 20; border-radius: 4px; opacity: 0; animation: fadeInMsg 0.5s 1.5s forwards;}
+        @keyframes fadeInMsg { to { opacity: 1; transform: translateY(-10px); } }
+        .mr-gf-reminder::before { content: ''; position: absolute; bottom: -1.5vh; left: 2vw; border-width: 1.5vh 1.5vh 0 0; border-style: solid; border-color: rgba(14, 165, 233, 0.95) transparent transparent transparent;}
+        .gf-title { color: #fceb99; font-size: 2.0vh; text-transform: uppercase; margin-bottom: 5px; font-weight: 800; letter-spacing: 0.5px;}
+        .gf-text { font-size: 2.2vh; font-weight: 700; line-height: 1.4; }
+
+        .mr-enter-btn { position: absolute; bottom: 6vh; left: 50%; transform: translateX(-50%); width: 25vw; height: 7vh; background: linear-gradient(180deg, #ffe066 0%, #d4af37 50%, #996515 100%); clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0 50%); display: flex; justify-content: center; align-items: center; font-size: 3vh; font-weight: 900; color: #fff; text-shadow: 1px 1px 2px #451a03; box-shadow: 0 0 30px rgba(255, 200, 0, 0.6); z-index: 20; border: 1px solid #fff; cursor: pointer; transition: filter 0.1s;}
+        .mr-enter-btn:active { filter: brightness(0.8); transform: translateX(-50%) scale(0.96) !important; }
+
+        .mr-circle-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 7vh; height: 7vh; border-radius: 50%; background: rgba(0,10,30,0.9); color: #fff; font-size: 3vh; border: 2px solid rgba(100,150,255,0.4); box-shadow: 0 5px 15px rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 10;}
+        .mr-circle-btn.left { left: 8vw; }
+        .mr-circle-btn.right { right: 8vw; }
+
+        /* --- SYSTEM NOTICE ALERT --- */
+        #angry-alert { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 99999; justify-content: center; align-items: center; pointer-events: auto; backdrop-filter: blur(3px); }
+        .alert-box { background: #0d172a; border: 2px solid #b0891d; border-radius: 4px; width: 50%; max-width: 380px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.8), 0 0 15px rgba(176,137,29,0.3); animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column;}
+        .alert-header { background: linear-gradient(90deg, transparent, rgba(176,137,29,0.3), transparent); padding: 1.5vh 0; border-bottom: 1px solid rgba(176,137,29,0.5); }
+        .alert-title { color: #fceb99; font-size: 2.2vh; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.8);}
+        .alert-body { padding: 3vh 2vw; }
+        .alert-msg { color: #eef2fb; font-size: 1.6vh; font-weight: 600; line-height: 1.6; }
+        .alert-footer { padding: 0 2vw 2.5vh; display: flex; justify-content: center; }
+        .btn-close-alert { background: linear-gradient(180deg, #ffe066 0%, #d4af37 50%, #996515 100%); color: #451a03; border: 1px solid #fff; padding: 1vh 3vw; font-weight: 900; border-radius: 3px; cursor: pointer; font-size: 1.5vh; letter-spacing: 1px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); text-transform: uppercase; transition: filter 0.1s;}
+        .btn-close-alert:active { filter: brightness(0.8); }
+
+        /* =========================================
+           8. DRAFT PICK SCREEN
+           ========================================= */
+        #step-draft-pick { background: url('bg-draftpick.jpg') no-repeat center center/cover; flex-direction: column; overflow: hidden; }
+        
+        .dp-top-bar { position: absolute; top: 0; left: 0; width: 100%; height: 12vh; display: flex; justify-content: space-between; align-items: center; padding: 0 2vw; z-index: 10; }
+        .dp-center-info { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; }
+        .dp-title { font-size: 2vh; font-weight: 800; color: #fceb99; text-shadow: 0 0 10px rgba(252, 235, 153, 0.8); text-transform: uppercase; letter-spacing: 1px; }
+        .dp-timer { font-size: 4vh; font-weight: 900; color: #fff; text-shadow: 0 0 10px #0abde3; margin-top: 0.5vh; }
+        
+        .dp-hero-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        .dp-hero-box { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: 0.2s ease-out; position: absolute; cursor: pointer; }
+        
+        #hero-fav-card { left: 28%; top: 34%; transform: translate(-50%, -50%); }
+        #hero-maira-card { left: 39%; top: 34%; transform: translate(-50%, -50%); }
+        
+        .dp-hero-box.clickable:active { transform: translate(-50%, -50%) scale(0.95) !important; filter: brightness(0.8); }
+
+        .dp-hero-circle { width: 14vh; height: 14vh; border-radius: 50%; border: 2px solid rgba(0, 255, 255, 0.7); box-shadow: 0 0 10px rgba(0, 255, 255, 0.3); overflow: hidden; filter: grayscale(0.5); transition: 0.2s; }
+        .dp-hero-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .dp-hero-name { font-size: 1.6vh; font-weight: 700; color: #fff; text-shadow: 1px 1px 3px #000; }
+        
+        .dp-hero-box.selected .dp-hero-circle { filter: grayscale(0); border-color: #fceb99; box-shadow: 0 0 15px rgba(252, 235, 153, 0.8); transform: scale(1.05); }
+
+        .dp-bottom-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 12vh; display: flex; justify-content: space-between; align-items: center; padding: 0 2vw; z-index: 10;}
+        .dp-lock-btn { background: linear-gradient(180deg, #ffe066 0%, #d4af37 50%, #996515 100%); width: 25vw; height: 7vh; display: flex; justify-content: center; align-items: center; font-size: 3vh; font-weight: 900; color: #451a03; border: 1px solid #fff; box-shadow: 0 0 15px rgba(255, 200, 0, 0.4); cursor: pointer; transition: 0.2s; clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%); text-transform: uppercase; margin: 0 auto;}
+        .dp-lock-btn.disabled { filter: grayscale(1) brightness(0.5); pointer-events: none; }
+        .dp-lock-btn:active { transform: scale(0.95); }
+
+    </style>
+</head>
+<body>
+
+    <audio id="clickSound" src="soundallclick.mp3" preload="auto"></audio>
+    <audio id="pickSoundEffect" src="pick.mp3" preload="auto"></audio>
+
+    <div id="portrait-lock">
+        <div class="rotate-icon">↻</div>
+        <h1>SYSTEM ALERT</h1>
+        <p>Putar HP kamu ke mode Landscape (Miring)</p>
+    </div>
+
+    <div id="angry-alert">
+        <div class="alert-box">
+            <div class="alert-header">
+                <h2 class="alert-title" id="alert-title">SYSTEM NOTICE</h2>
+            </div>
+            <div class="alert-body">
+                <p class="alert-msg" id="alert-msg">Fitur ini belum terbuka.</p>
+            </div>
+            <div class="alert-footer">
+                <button class="btn-close-alert clickable target-allowed" id="btn-close-alert">CONFIRM</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app">
+        
+        <section id="start-screen" class="screen active">
+            <div class="btn-tap-start">TAP TO START</div>
+            <div class="start-hint">SOP INTERAKSI:<br>1. Nyalakan Volume HP Anda.<br>2. Sentuh/Tap layar saat ada instruksi.</div>
+        </section>
+
+        <section id="step-rotate" class="screen"><video id="vidRotate" class="full-video" src="rotate.mp4" playsinline webkit-playsinline preload="auto"></video></section>
+        
+        <section id="step-moonton" class="screen">
+            <div class="moonton-container">
+                <img src="logo.jpeg" class="maira-logo">
+                <h1 class="moonton-text">MAIRA MARAH!!!</h1>
+            </div>
+            <div id="tap-continue" class="tap-continue-text">TAP LAYAR UNTUK MELANJUTKAN</div>
+        </section>
+        
+        <section id="step-screenml" class="screen"><video id="vidScreenML" class="full-video" src="screenml.mp4" playsinline webkit-playsinline preload="auto"></video></section>
+        <section id="step-loading" class="screen"><video id="vidLoading" class="full-video" src="loadingscreen.mp4" playsinline webkit-playsinline preload="auto"></video></section>
+
+        <section id="step-lobby" class="screen">
+            <video id="vidLobbyBg" class="full-video" src="bg-home.mp4" playsinline webkit-playsinline preload="auto"></video>
+            
+            <div id="matchmaking-banner">
+                <div class="mm-content">
+                    <i class="fa-solid fa-house mm-icon"></i>
+                    <div class="mm-text-group">
+                        <span id="mm-status">Matchmaking</span>
+                        <span id="mm-timer">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ui-layer" id="lobby-ui-layer">
+                <div class="top-bar">
+                    <div class="profile-wrapper clickable target-allowed" id="btn-profile">
+                        <div class="profile-container"><img src="profile.png" class="profile-pic" onerror="this.src='https://via.placeholder.com/50'"><span class="level-badge">74</span></div>
+                        <div class="profile-info">
+                            <div class="profile-name">Gga. <i class="fa-solid fa-pen"></i></div>
+                            <div class="profile-sub"><div class="p-icon"><i class="fa-solid fa-headset"></i></div><div class="p-icon gold"><i class="fa-solid fa-v"></i></div></div>
+                        </div>
+                    </div>
+                    <div class="currency-container">
+                        <div class="currency-box clickable"><i class="fa-solid fa-coins c-icon c-bp"></i> 2528 <div class="c-plus">+</div></div>
+                        <div class="currency-box clickable"><i class="fa-solid fa-ticket c-icon c-ticket"></i> - <div class="c-plus">+</div></div>
+                        <div class="currency-box clickable"><i class="fa-regular fa-gem c-icon c-diamond"></i> - <div class="c-plus">+</div></div>
+                    </div>
+                    <div class="top-right-icons">
+                        <div class="tr-btn clickable"><i class="fa-solid fa-signal"></i></div>
+                        <div class="tr-btn clickable"><i class="fa-solid fa-user-plus"></i></div>
+                        <div class="tr-btn clickable"><i class="fa-solid fa-gear"></i></div>
+                    </div>
+                </div>
+
+                <div class="left-sidebar">
+                    <div class="promo-banner clickable"><span class="banner-tag tag-soon">Ending Soon</span><div class="banner-label">Epic Showcase</div></div>
+                    <div class="promo-banner clickable" style="background-image: url('https://images.unsplash.com/photo-1605901309584-818e25960b8f?auto=format&fit=crop&w=300&q=80');"><span class="banner-tag tag-free">FREE</span><div class="banner-label">New Arrival</div></div>
+                    <div class="l-menu-list">
+                        <div class="l-icon-btn clickable"><div class="l-icon-circle" style="color: #5ce5d5;"><i class="fa-solid fa-scale-balanced"></i></div> Shop</div>
+                        <div class="l-icon-btn clickable"><div class="l-icon-circle" style="color: #d89f3c;"><i class="fa-solid fa-flag"></i></div> Events</div>
+                        <div class="l-icon-btn clickable" style="margin-top: 1vh;"><div class="starlight-cards-icon"><div class="s-card"></div><div class="s-card"></div><div class="s-card"><span class="s-card-m">M</span></div><div class="notif-badge">3</div></div></div>
+                    </div>
+                </div>
+
+                <div class="right-sidebar">
+                    <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto1.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">Reyna Ramo...</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Eo_circle_orange_letter-v.svg/512px-Eo_circle_orange_letter-v.svg.png" class="f-rank-icon"><span class="status-match f-status-text">In Match Settlement</span></div></div></div>
+                    <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto2.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">神楽 (Kagura)</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png" class="f-rank-icon"><i class="fa-solid fa-star" style="color:#fceb99; font-size:1vh;"></i> <span class="f-star-text">52</span><div class="f-status-box"><i class="fa-solid fa-hourglass"></i> 17 min</div></div></div></div>
+                    <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto3.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">Princee Klein.</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png" class="f-rank-icon"><i class="fa-solid fa-star" style="color:#fceb99; font-size:1vh;"></i> <span class="f-star-text">26</span><div class="f-status-box"><i class="fa-solid fa-hourglass"></i> 18 min</div></div></div></div>
+                    <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto4.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">サファルディ...</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png" class="f-rank-icon"><i class="fa-solid fa-star" style="color:#fceb99; font-size:1vh;"></i> <span class="f-star-text">15</span><span class="status-online f-status-text" style="margin-left:5px;">In Lobby</span></div></div></div>
+                    <div class="f-add-btn clickable"><i class="fa-solid fa-users"></i><i class="fa-solid fa-user-plus"></i> NEW <i class="fa-solid fa-shield"></i></div>
+                </div>
+
+                <div class="bottom-ui-wrapper">
+                    <div class="bottom-left-area">
+                        <div class="starlight-bot clickable"><div class="sl-frame"></div><img src="profile.png" class="sl-pic" onerror="this.src='https://via.placeholder.com/50'"><span class="sl-lvl">63</span></div>
+                        <div class="chat-container">
+                            <div class="chat-ticker"><i class="fa-solid fa-earth-americas"></i> Lucy d Kyoomi... need pa</div>
+                            <div class="chat-bar clickable"><i class="fa-regular fa-comment-dots"></i> -- ilysm, C cari temen...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bottom-nav-container">
+                        <div class="bn-bg"></div>
+                        <div class="nav-item clickable"><div class="floating-gift"><i class="fa-solid fa-gift"></i> x 1</div><i class="fa-solid fa-shield-halved nav-icon"></i> Preparation</div>
+                        <div class="nav-item clickable"><i class="fa-solid fa-user-ninja nav-icon"></i> Heroes</div>
+                        <div class="nav-item clickable"><i class="fa-regular fa-gem nav-icon"></i> Collection</div>
+                        <div class="nav-item clickable"><i class="fa-solid fa-briefcase nav-icon"></i> Inventory</div>
+                    </div>
+
+                    <div class="bottom-right-area">
+                        <div class="mode-btn clickable"><div class="mode-content"><i class="fa-solid fa-map-location-dot mode-icon"></i><span>Mode</span></div></div>
+                        <div class="ranked-btn-wrapper clickable target-allowed" id="btn-goto-ranked">
+                            <img src="logorank.png" class="home-rank-logo">
+                            <div class="ranked-btn-gold">
+                                <div class="r-content"><div class="r-stars"><i class="fa-solid fa-star star-icon"></i> 44/50</div><span class="r-text">RANKED</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="step-ranked-lobby" class="screen">
+            <div class="rl-bg"></div>
+            <div class="rl-layer">
+                <div class="rl-top">
+                    <div class="rl-top-left">
+                        <i class="fa-solid fa-arrow-left-long btn-back clickable target-allowed" id="btn-rl-back"></i>
+                        <div class="rl-title">Ranked <span>Mythic 10-Ban</span></div>
+                        <div class="rl-top-icons"><i class="fa-solid fa-play"></i> <i class="fa-solid fa-rotate-right"></i> <i class="fa-solid fa-house"></i></div>
+                    </div>
+                    <div class="rl-top-right">
+                        <i class="fa-solid fa-border-all"></i> <i class="fa-solid fa-shield"></i> <i class="fa-solid fa-flag"></i>
+                        <i class="fa-solid fa-signal" style="color: #4ade80;"></i> <i class="fa-solid fa-battery-full" style="color: #4ade80;"></i>
+                    </div>
+                </div>
+
+                <div class="rl-center" id="rl-card-container">
+                    <div class="rl-slot rl-player card-enter-anim">
+                        <div class="rl-player-lines"></div>
+                        <div class="rl-sparkle"></div>
+                        <div class="rl-top-accent"></div>
+                        <div class="rl-player-header"><span class="rl-ping">42ms</span> <i class="fa-solid fa-house" style="color: #fceb99; font-size: 1.2vh;"></i></div>
+                        <div class="rl-avatar-wrap"><div class="rl-avatar-flag"></div><img src="profile.png" class="rl-avatar" onerror="this.src='https://via.placeholder.com/150'"></div>
+                        <div class="rl-name">Gga.</div>
+                        <img src="logorank.png" class="rl-rank-emblem"> 
+                        <div class="rl-rank-text"><div class="rl-rt-title">Mythical Honor</div><div class="rl-rt-stars"><i class="fa-solid fa-star" style="color:#e879f9;"></i> x 44</div></div>
+                        <div class="rl-player-bottom-icon"></div>
+                    </div>
+
+                    <div class="rl-slot rl-empty card-enter-anim"><div class="rl-top-accent"></div><div class="rl-empty-q">?</div></div>
+                    <div class="rl-slot rl-empty card-enter-anim"><div class="rl-top-accent"></div><div class="rl-empty-q">?</div></div>
+                    <div class="rl-slot rl-empty card-enter-anim"><div class="rl-top-accent"></div><div class="rl-empty-q">?</div></div>
+                    <div class="rl-slot rl-empty card-enter-anim"><div class="rl-top-accent"></div><div class="rl-empty-q">?</div></div>
+                </div>
+
+                <div class="rl-right-sidebar">
+                    <div class="rl-tabs"><i class="fa-solid fa-border-all active"></i><i class="fa-solid fa-shield"></i><i class="fa-solid fa-flag"></i><i class="fa-solid fa-signal"></i></div>
+                    <div class="rl-f-header">Friends</div>
+                    <div class="rl-f-list">
+                        <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto1.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">Reyna Ramo...</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Eo_circle_orange_letter-v.svg/512px-Eo_circle_orange_letter-v.svg.png" class="f-rank-icon"><span class="status-match f-status-text">In Match Settlement</span></div></div></div>
+                        <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto2.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">神楽 (Kagura)</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png" class="f-rank-icon"><i class="fa-solid fa-star" style="color:#fceb99; font-size:1vh;"></i> <span class="f-star-text">53</span><div class="f-status-box"><i class="fa-solid fa-hourglass"></i> 1 min</div></div></div></div>
+                        <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto3.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">Princee Klein.</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png" class="f-rank-icon"><i class="fa-solid fa-star" style="color:#fceb99; font-size:1vh;"></i> <span class="f-star-text">31</span><div class="f-status-box"><i class="fa-solid fa-hourglass"></i> 12 min</div></div></div></div>
+                        <div class="f-item clickable"><div class="f-avatar-box"><div class="f-flag"></div><img src="foto4.jpeg" class="f-pic"></div><div class="f-details"><span class="f-name">サファルディ...</span><div class="f-rank-row"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Eo_circle_purple_letter-m.svg/512px-Eo_circle_purple_letter-m.svg.png" class="f-rank-icon"><i class="fa-solid fa-star" style="color:#fceb99; font-size:1vh;"></i> <span class="f-star-text">28</span></div></div></div>
+                    </div>
+                    <div class="rl-sidebar-bottom"><div class="s40-logo">S40</div><div class="btn-recruit clickable"><i class="fa-solid fa-flag"></i><div>Recruitment<br>Lobby List</div></div></div>
+                </div>
+
+                <div class="rl-bottom">
+                    <div class="rl-bot-left"><div class="rl-mic-btn clickable"><i class="fa-solid fa-volume-xmark"></i></div><div class="rl-mic-btn clickable"><i class="fa-solid fa-microphone-lines-slash"></i></div><div class="rl-chat-box clickable"><i class="fa-solid fa-message"></i> ---</div></div>
+                    <div class="rl-bot-center"><div class="btn-start-game clickable target-allowed" id="btn-start-game">Start Game</div></div>
+                    <div class="rl-bot-right"><div class="rl-social-btn rl-fb clickable"><i class="fa-brands fa-facebook-f"></i></div><div class="rl-social-btn rl-wa clickable"><i class="fa-brands fa-whatsapp"></i></div><div style="color: rgba(255,255,255,0.8); font-size: 2.5vh;" class="clickable"><i class="fa-solid fa-angle-right"></i></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="step-match-ready" class="screen">
+            <div class="mr-bg"></div>
+            
+            <div class="mr-circle-btn left clickable"><i class="fa-solid fa-angle-left"></i></div>
+            <div class="mr-circle-btn right clickable"><i class="fa-solid fa-angle-right"></i></div>
+
+            <div class="mr-crystal">
+                <div class="mr-countdown" id="mr-countdown">28</div>
+                <div class="mr-accept-count" id="mr-accept-count">0/10</div>
+                
+                <div class="mr-gf-reminder">
+                    <div class="gf-title">Girlfriend's Reminder:</div>
+                    <div class="gf-text">bisa ga tiap ml inget waktu? KAMU TUH PUNYA PACAR WOIIII!!!</div>
+                </div>
+                
+                <div class="mr-player-slot">
+                    <div class="mr-flag"></div>
+                    <img src="profile.png" id="mr-avatar-img" class="mr-avatar-img" onerror="this.src='https://via.placeholder.com/150'">
+                </div>
+            </div>
+
+            <div class="mr-enter-btn clickable target-allowed" id="btn-enter-match">Enter</div>
+        </section>
+
+        <section id="step-draft-pick" class="screen">
+            <div class="dp-top-bar">
+                <div class="dp-center-info">
+                    <div class="dp-title">Choose Your Favorite</div>
+                    <div class="dp-timer" id="dp-timer">00:20</div>
+                </div>
+            </div>
+
+            <div class="dp-hero-container">
+                <div class="dp-hero-box clickable" id="hero-fav-card">
+                    <div class="dp-hero-circle">
+                        <img src="favorite.png" alt="Favorit">
+                    </div>
+                    <div class="dp-hero-name">Main Hero</div>
+                </div>
+                
+                <div class="dp-hero-box clickable" id="hero-maira-card">
+                    <div class="dp-hero-circle">
+                        <img src="logo.jpeg" alt="Maira">
+                    </div>
+                    <div class="dp-hero-name" style="color:#fceb99;">MAIRA <i class="fa-solid fa-heart" style="color:red;"></i></div>
+                </div>
+            </div>
+
+            <div class="dp-bottom-bar">
+                <div class="dp-lock-btn disabled" id="btn-lock-pick">SELECT</div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // GLOBAL CLICK SOUND SYSTEM
+        const clickAudio = document.getElementById('clickSound');
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.clickable')) {
+                clickAudio.currentTime = 0;
+                clickAudio.play().catch(err => console.log("Audio play blocked by browser policy"));
+            }
+        });
+
+        // GHOST LAYER SWITCHER: Pakai Opacity bukan display:none
+        const showScreen = (id) => {
+            document.querySelectorAll('.screen').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(id).classList.add('active');
+        };
+
+        const startScreen = document.getElementById('start-screen');
+        const vidRotate = document.getElementById('vidRotate');
+        const vidScreenML = document.getElementById('vidScreenML');
+        const vidLoading = document.getElementById('vidLoading');
+        const vidLobbyBg = document.getElementById('vidLobbyBg');
+        
+        const lobbyUiLayer = document.getElementById('lobby-ui-layer');
+        const rankedLobbyLayer = document.getElementById('step-ranked-lobby');
+        const matchReadyLayer = document.getElementById('step-match-ready');
+        
+        const angryAlert = document.getElementById('angry-alert');
+        const alertTitle = document.getElementById('alert-title');
+        const alertMsg = document.getElementById('alert-msg');
+
+        let isSequenceStarted = false; 
+        const checkIsLandscape = () => window.innerWidth > window.innerHeight;
+
+        // BUKA KUNCI VIDEO DI AWAL
+        startScreen.addEventListener('click', () => {
+            // Trik Unlocker pre-warming
+            const vids = [vidRotate, vidScreenML, vidLoading, vidLobbyBg];
+            vids.forEach(vid => {
+                let playPromise = vid.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        vid.pause();
+                    }).catch(error => {
+                        console.log("Pre-warm safe catch");
+                    });
+                }
+            });
+
+            // PENGECEKAN LANDSCAPE OTOMATIS: JIKA UDAH MIRING, SKIP VIDEO ROTATE
+            if (checkIsLandscape()) {
+                startMoontonSequence();
+            } else {
+                document.body.classList.add('require-landscape');
+                showScreen('step-rotate');
+                vidRotate.currentTime = 0;
+                vidRotate.play().catch(e=>console.log(e));
+            }
+        });
+
+        const startMoontonSequence = () => {
+            if (isSequenceStarted) return; 
+            isSequenceStarted = true;
+            showScreen('step-moonton');
+            
+            // MUNCULIN TULISAN "TAP LAYAR" SETELAH 2.5 DETIK
+            setTimeout(() => {
+                document.getElementById('tap-continue').style.display = 'block';
+            }, 2500); 
+        };
+
+        // SKEMA 1: USER HARUS TAP LAYAR MOONTON BUAT LANJUT KE VIDEO BERIKUTNYA
+        document.getElementById('step-moonton').addEventListener('click', () => {
+            if (document.getElementById('tap-continue').style.display === 'block') {
+                
+                // KARENA INI TRIGGER KLIK, HP NGIJININ PLAY ALL VIDEO
+                vidLoading.play().then(() => { vidLoading.pause(); vidLoading.currentTime = 0; }).catch(e=>{});
+                vidLobbyBg.play().then(() => { vidLobbyBg.pause(); vidLobbyBg.currentTime = 0; }).catch(e=>{});
+
+                showScreen('step-screenml');
+                vidScreenML.play().catch(e=>console.log(e));
+                
+                vidScreenML.onended = () => {
+                    showScreen('step-loading');
+                    vidLoading.play().catch(e=>console.log(e));
+                    
+                    vidLoading.onended = () => {
+                        showScreen('step-lobby');
+                        vidLobbyBg.loop = true;
+                        vidLobbyBg.play().catch(e=>{});
+                    };
+                };
+            }
+        });
+
+        // ======= LOGIC KEMBALI DARI PROFIL (BYPASS KE HOME) =======
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('return') === 'true') {
+                isSequenceStarted = true; 
+                document.body.classList.add('require-landscape');
+                showScreen('step-lobby');
+                
+                showCustomAlert(
+                    'WELCOME BACK', 
+                    'Nah gitu dong, diliat-liat dikit pacarnya di profil.<br>Inget ya main ML nya tau waktu!', 
+                    'IYA SAYANG', 
+                    () => { 
+                        vidLobbyBg.loop = true;
+                        vidLobbyBg.play().catch(e=>{});
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
+                );
+            }
+        });
+
+        vidRotate.onended = () => {
+            document.body.classList.add('require-landscape');
+            if (checkIsLandscape()) startMoontonSequence();
+        };
+
+        window.addEventListener('resize', () => {
+            if (document.body.classList.contains('require-landscape') && checkIsLandscape() && !isSequenceStarted) {
+                startMoontonSequence();
+            }
+        });
+
+        const showCustomAlert = (title, msg, btnText = 'CONFIRM', callback = null) => {
+            alertTitle.innerHTML = title;
+            alertMsg.innerHTML = msg;
+            
+            const btn = document.getElementById('btn-close-alert');
+            btn.innerHTML = btnText;
+            
+            const newBtn = btn.cloneNode(true);
+            btn.parentNode.replaceChild(newBtn, btn);
+            
+            newBtn.addEventListener('click', () => {
+                angryAlert.style.display = 'none';
+                if(callback) callback();
+            });
+            
+            angryAlert.style.display = 'flex';
+        };
+
+        const showAngryAlert = (title, msg) => {
+            showCustomAlert(title, msg, 'CONFIRM');
+        };
+
+        lobbyUiLayer.addEventListener('click', (e) => {
+            const isClickable = e.target.closest('.clickable');
+            if (isClickable) {
+                const isAllowed = isClickable.classList.contains('target-allowed');
+                if (isAllowed) {
+                    if (isClickable.id === 'btn-goto-ranked') {
+                        const cards = document.querySelectorAll('.rl-slot');
+                        cards.forEach(card => {
+                            card.classList.remove('card-enter-anim');
+                            void card.offsetWidth; 
+                            card.classList.add('card-enter-anim');
+                        });
+                        showScreen('step-ranked-lobby');
+                    }
+                    // FADE OUT PINDAH KE PROFIL
+                    else if (isClickable.id === 'btn-profile') {
+                        if(vidLobbyBg) vidLobbyBg.pause();
+                        document.body.style.transition = 'opacity 0.5s ease-in-out';
+                        document.body.style.opacity = '0';
+                        setTimeout(() => {
+                            window.location.href = 'profile.html';
+                        }, 500);
+                    }
+                } else {
+                    showAngryAlert('SYSTEM NOTICE', 'Ngapain pencet itu?!<br>Ikutin aja alurnya, pencet Ranked kalo ga Profile!');
+                }
+            }
+        });
+
+        // MATCHMAKING LOGIC
+        let matchInterval;
+        let matchReadyInterval;
+
+        rankedLobbyLayer.addEventListener('click', (e) => {
+            const isClickable = e.target.closest('.clickable');
+            if (isClickable) {
+                const isAllowed = isClickable.classList.contains('target-allowed');
+                if (isAllowed) {
+                    if (isClickable.id === 'btn-rl-back') {
+                        showScreen('step-lobby');
+                    } else if (isClickable.id === 'btn-start-game') {
+                        
+                        showScreen('step-lobby');
+                        const mmBanner = document.getElementById('matchmaking-banner');
+                        const mmTimer = document.getElementById('mm-timer');
+                        const mmStatus = document.getElementById('mm-status');
+                        
+                        mmBanner.classList.add('show');
+                        
+                        let sec = 0;
+                        matchInterval = setInterval(() => {
+                            sec++;
+                            mmTimer.innerText = "00:0" + sec;
+                            
+                            if(sec >= 5) {
+                                clearInterval(matchInterval);
+                                mmStatus.innerText = "Match found.";
+                                mmBanner.style.background = "linear-gradient(180deg, #0ea5e9, #0284c7)";
+                                
+                                setTimeout(() => {
+                                    mmBanner.classList.remove('show');
+                                    showScreen('step-match-ready');
+                                    startMatchReadySequence();
+                                }, 1000);
+                            }
+                        }, 1000);
+
+                    }
+                } else {
+                    showAngryAlert('SYSTEM NOTICE', 'Jangan pencet yang lain!<br>Pencet kembali atau Start Game aja!');
+                }
+            }
+        });
+
+        // MATCH READY SEQUENCE
+        const startMatchReadySequence = () => {
+            let countdown = 28;
+            const timerEl = document.getElementById('mr-countdown');
+            const acceptEl = document.getElementById('mr-accept-count');
+            const avatarImg = document.getElementById('mr-avatar-img');
+            
+            avatarImg.classList.remove('accepted');
+            timerEl.innerText = countdown;
+            acceptEl.innerText = "0/10";
+
+            setTimeout(() => acceptEl.innerText = "1/10", 1000);
+            setTimeout(() => acceptEl.innerText = "3/10", 2500);
+
+            matchReadyInterval = setInterval(() => {
+                countdown--;
+                timerEl.innerText = countdown;
+                if(countdown <= 0) clearInterval(matchReadyInterval);
+            }, 1000);
+        };
+
+        matchReadyLayer.addEventListener('click', (e) => {
+            const isClickable = e.target.closest('.clickable');
+            if (isClickable && isClickable.id === 'btn-enter-match') {
+                clearInterval(matchReadyInterval);
+                
+                document.getElementById('mr-avatar-img').classList.add('accepted');
+                document.getElementById('mr-accept-count').innerText = "4/10";
+                
+                if(vidLobbyBg) vidLobbyBg.pause();
+                
+                setTimeout(() => {
+                    showScreen('step-draft-pick');
+                    
+                    const pickAudio = document.getElementById('pickSoundEffect');
+                    pickAudio.currentTime = 0;
+                    pickAudio.play().catch(e => console.log("Audio play blocked"));
+                    
+                    startDraftTimer();
+                }, 800);
+            }
+        });
+
+        // ======= DRAFT PICK LOGIC =======
+        let draftInterval;
+        let trollInterval;
+        let isDraftPaused = false;
+        let draftTimer = 20;
+
+        const dpTimerEl = document.getElementById('dp-timer');
+        const heroFavCard = document.getElementById('hero-fav-card');
+        const heroMairaCard = document.getElementById('hero-maira-card');
+        const lockBtn = document.getElementById('btn-lock-pick');
+
+        const resetDraftPickState = () => {
+            heroMairaCard.classList.remove('selected');
+            heroFavCard.classList.remove('selected');
+            lockBtn.classList.add('disabled');
+            // Reset posisi asli hero fav
+            heroFavCard.style.left = '28%';
+            heroFavCard.style.top = '34%';
+        };
+
+        const startDraftTimer = () => {
+            draftTimer = 20;
+            isDraftPaused = false;
+            dpTimerEl.innerText = "00:20";
+            
+            resetDraftPickState();
+            clearInterval(draftInterval);
+            clearInterval(trollInterval);
+
+            draftInterval = setInterval(() => {
+                if(isDraftPaused) return; 
+                
+                draftTimer--;
+                dpTimerEl.innerText = "00:" + (draftTimer < 10 ? "0" + draftTimer : draftTimer);
+                
+                if (draftTimer === 15 || draftTimer === 10 || draftTimer === 5) {
+                    isDraftPaused = true;
+                    showCustomAlert(
+                        'WARNING', 
+                        'ko diem? gabisa milih kah?', 
+                        'iya, ini mau milih', 
+                        () => { isDraftPaused = false; } 
+                    );
+                } 
+                else if (draftTimer <= 0) {
+                    clearInterval(draftInterval);
+                    clearInterval(trollInterval);
+                    showCustomAlert(
+                        'WAKTU HABIS', 
+                        'ko ga milih? emang ml lebih penting dari aku ya?!', 
+                        'kembali ke home', 
+                        () => { 
+                            showScreen('step-lobby'); 
+                            if(vidLobbyBg) vidLobbyBg.play().catch(e=>{});
+                        }
+                    );
+                }
+            }, 1000);
+        };
+
+        const generateEvadingPosition = () => {
+            const randLeft = 15 + Math.random() * 65; 
+            const randTop = 15 + Math.random() * 55;  
+            return { left: randLeft + '%', top: randTop + '%' };
+        };
+
+        // Kalo nekat klik hero favorit
+        heroFavCard.addEventListener('click', (e) => {
+            e.preventDefault();
+            heroFavCard.classList.add('selected');
+            heroMairaCard.classList.remove('selected');
+            lockBtn.classList.add('disabled');
+
+            const newPos = generateEvadingPosition();
+            heroFavCard.style.left = newPos.left;
+            heroFavCard.style.top = newPos.top;
+
+            isDraftPaused = true;
+            showCustomAlert(
+                'NEKAT KLIK?!', 
+                'YEE SI KOCAK<br>LU COBA AJA PILIH LAGI SI HERO KESAYANGANLU ITU KLO BS!!', 
+                'Iya Maaf',
+                () => { isDraftPaused = false; }
+            );
+
+            clearInterval(trollInterval);
+            trollInterval = setInterval(() => {
+                if(!isDraftPaused) {
+                    const nextPos = generateEvadingPosition();
+                    heroFavCard.style.left = nextPos.left;
+                    heroFavCard.style.top = nextPos.top;
+                }
+            }, 500);
+        });
+
+        // Pilih Maira
+        heroMairaCard.addEventListener('click', () => {
+            heroMairaCard.classList.add('selected');
+            heroFavCard.classList.remove('selected');
+            lockBtn.classList.remove('disabled');
+
+            clearInterval(trollInterval);
+            
+            const pickAudio = document.getElementById('pickSoundEffect');
+            pickAudio.currentTime = 0;
+            pickAudio.play().catch(e=>{});
+        });
+
+        // SELECT / LOCK MAIRA
+        lockBtn.addEventListener('click', () => {
+            if(!lockBtn.classList.contains('disabled')) {
+                clearInterval(draftInterval);
+                clearInterval(trollInterval);
+                
+                showCustomAlert(
+                    'HMMM...', 
+                    'ohh jadi aku second option? cukup tau deh.', 
+                    'kembali ke home', 
+                    () => { 
+                        showScreen('step-lobby'); 
+                        if(vidLobbyBg) vidLobbyBg.play().catch(e=>{});
+                    }
+                );
+            }
+        });
+    </script>
+</body>
+</html>
